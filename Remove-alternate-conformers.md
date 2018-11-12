@@ -15,6 +15,7 @@ and choose which conformer you will retain.  Let's say that you got alternate co
 Now reset the altloc for the conformer A atoms:
 
 > for atom in model.atom_getter('altconf'):
+
 >     atom.SetAltLoc(' ')
 
 And finally, write out the model
