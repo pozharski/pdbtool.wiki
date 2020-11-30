@@ -24,3 +24,45 @@ This will create pisa.sqlite which will contain SQLite database with PISA entrie
 * You can add more PISA entries later by repeating this - existing file gets updated
 * This might be slow since script not only creates the database, but also downloads PDB entries from PISA server
 
+### Build the dataset
+
+This scripts mines all the structures listed in pisa.sqlite for candidates of specific type of hydrogen bond.  Under the hood, this is a rather primitive tool that simply finds all possible pairs of polar atoms with a distance cutoff (defaults to 3.2A).
+
+```hbpisa.py -b AnionicToAnionic```
+
+To obtain the list of hydrogen bond types known to the program, use
+
+```hbinfo.py```
+
+Obviously, hbpisa will take some time to run, depending on your system could be hours or even days.  Now that the raw dataset is built, it may need to be cleaned up.
+
+### Filtering hydrogen bonds
+
+This is what hbfilter script is for.  Use examples:
+
+```hbfilter.py --mmsize 2,4```
+This filters based on protein oligomerization state as determined by PISA (here, only bonds from dimers and tetramers will be selected).
+
+```hbfilter.py --no-metals```
+This one will be rather slow as it needs to go back to structure entries and look for atoms that are coordinating metal ions (and remove them).
+
+```hbfilter.py --res2 ASP```
+This is useful when bond type used allows for more than one residue type.  For example, SerOGtoAnionic will select Ser-Glu and Ser-Asp bonds.  If later you are looking to analyze just Ser-Glu bonds, this filter can be used to modify the dataset.
+
+```hbfilter.py --same-residue```
+Rather narrow filter.  For example, you can filter for Asp-Asp and Glu-Glu bonds in the general AnionicToAnionic set.
+
+```hbfilter.py --hbtype SerOGtoAnionic --pvalue 0.05```
+For hydrogen bonds that have defined probability models, you can limit entries to only those that can be considered bonafide bonds. 
+
+### Visualizing geometry distributions
+
+This can be done with datcontur.py. 
+
+### Cluster analysis and DAT kernel refinement
+
+DAT here stands for Distance-Angle-Torsion.  Model assumption is that hydrogen bonds are normally distributed around certain points in DAT space, with more than single center possible.  Such parameters are already available for some hydrogen bonds and can be further refined with datrefine.py
+
+```datrefine.py --sqlpath hbfiltered.sqlite --torshift 90 -b AnionicToAnionic```
+
+This runs K-means clustering of hydrogen bonds in the database, followed by quick estimate of parameters for each cluster.
